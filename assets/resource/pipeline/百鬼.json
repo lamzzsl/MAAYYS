@@ -1,0 +1,109 @@
+{
+    "百鬼": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+    "百鬼_主循环": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": -1,
+        "next": [
+            "百鬼_退回大厅",
+            "百鬼_退出段位",
+            "百鬼_退出排名",
+            "百鬼_返回大厅",
+            "百鬼_退出确认",
+            "百鬼_退出战斗",
+            "百鬼_兜底等待"
+        ]
+    },
+    "百鬼_退出战斗": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/退出战斗.png"
+        ],
+        "roi": [567,1,147,34],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [28,19,49,41],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+   "百鬼_退出确认": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/退出确认.png"
+        ],
+        "roi": [666,409,176,58],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [666,409,176,58],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+    "百鬼_返回大厅": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/返回大厅.png"
+        ],
+        "roi": [559,593,160,48],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [559,593,160,48],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+    "百鬼_退出排名": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/退出排名.png"
+        ],
+        "roi": [1088,538,184,154],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [450,664,387,51],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+    "百鬼_退出段位": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/退出段位.png"
+        ],
+        "roi": [340,232,154,148],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [431,655,320,54],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },
+        "百鬼_退回大厅": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "百鬼/退回大厅.png"
+        ],
+        "roi": [32,640,203,56],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [32,640,203,56],
+        "next": [
+            "百鬼_主循环"
+        ]
+    },   
+    "百鬼_兜底等待": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "post_delay": 500,
+        "next": [
+            "百鬼_主循环"
+        ]
+    }
+}

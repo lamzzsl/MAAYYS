@@ -1,0 +1,141 @@
+{
+    // 本文件主要定义了通用 UI 的行为和显示内容
+    // 可参考文档和示例添加更多您需要的功能
+    // 文档：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
+    // 示例：https://github.com/MaaXYZ/MaaFramework/blob/main/sample/interface.json
+    "interface_version": 2,
+    "name": "MaaOnmyoji",
+    "label": "阴阳师",
+    "description": "基于 MaaFramework 的《阴阳师》自动化脚本。当前支持御魂副本（自动挑战、结算领取、战斗等待）、超鬼王（召唤、挑战、准备、结算）与百鬼（自动处理退出与返回大厅）。",
+    "license": "MIT",
+    // 首次使用弹窗（用普通字符串以兼容较旧的 Client）
+    "welcome": "欢迎使用「阴阳师」自动化！\n使用前请先启动 MuMu 模拟器并打开游戏，进入对应玩法界面后再勾选下方任务，然后点击开始。\n御魂：停在御魂副本界面，会自动挑战并在次数用尽后停下。\n超鬼王：停在超鬼王界面，会自动召唤 / 准备 / 挑战 / 结算。\n百鬼：进入百鬼相关界面后启动，自动处理退出战斗、退出确认、段位 / 排名退出及返回大厅；持续运行，需手动停止。\n请按当前玩法选择一个任务运行。",
+    // 填写项目地址和版本号可实现自动更新功能
+    // 本仓库尚未发布，暂时关闭自动更新，避免误指向模板仓库
+    // "github": "https://github.com/your/repo",
+    // "version": "1.0.0",
+    // Mirror酱为第三方分发服务，新项目默认关闭
+    // 若有需要请联系 Mirror酱 开通，直接自行开启是无法使用的
+    // "mirrorchyan_rid": "MaaOnmyoji",
+    // "mirrorchyan_multiplatform": true,
+    "controller": [
+        {
+            "name": "安卓端",
+            "label": "安卓端（模拟器/真机）",
+            // 游戏以 1280x720 为基准，故短边取 720
+            "type": "Adb",
+            "display_short_side": 720
+        }
+    ],
+    "resource": [
+        {
+            "name": "官服",
+            "path": [
+                "./resource"
+            ]
+        }
+        // 若之后补充了渠道服（如 B 服）专属资源，可在此新增一项：
+        // {
+        //     "name": "B 服",
+        //     "path": [
+        //         "./resource",
+        //         "./resource_bilibili"
+        //     ]
+        // }
+    ],
+    // 当前 pipeline 仅使用内置识别/动作，未使用 agent 自定义逻辑
+    // 如需启用，取消注释并确认 agent/main.py 已注册所需的自定义识别/动作
+    // "agent": {
+    //     "child_exec": "python",
+    //     "child_args": [
+    //         "./agent/main.py"
+    //     ]
+    // },
+    // 每个任务对应 assets/resource/pipeline 下的一个入口节点（entry 即节点名）
+    "task": [
+        {
+            "name": "御魂",
+            "label": "御魂副本",
+            "entry": "御魂",
+            "default_check": true,
+            "description": "自动挑战御魂副本：识别并点击挑战按钮，结算后领取奖励；战斗中等候。达到「挑战次数」后自动停在挑战界面。",
+            "option": [
+                "挑战次数"
+            ]
+        },
+        {
+            "name": "超鬼王",
+            "label": "超鬼王",
+            "entry": "超鬼王",
+            "default_check": false,
+            "description": "自动刷超鬼王：依次处理结算按钮、召唤按钮、挑战按钮、准备按钮；战斗中等候。打完 N 场后自动停在挑战界面。与「御魂副本」互斥，请按当前所在界面勾选其一。",
+            "option": [
+                "超鬼王次数"
+            ]
+        },
+        {
+            "name": "百鬼",
+            "label": "百鬼",
+            "entry": "百鬼",
+            "default_check": false,
+            "description": "自动处理百鬼相关界面的退出战斗、退出确认、段位 / 排名退出及返回大厅。持续循环运行，需手动停止；请按当前玩法单独运行此任务。"
+        }
+    ],
+    "option": {
+        // 「次数」通过 {次数} 占位符注入到 御魂_挑战按钮 的 max_hit（MaaFramework 的节点命中计数器）。
+        // 次数用尽后该节点被 next 跳过，由 御魂_次数用尽 命中同一个挑战按钮并 StopTask，
+        // 也就是刚好停在第 N 把打完的挑战界面。每次点开始执行任务是重新计数的。
+        // 注意：pipeline_override 里的 max_hit 必须写成 "{次数}" 这串占位符，由 Client 替换成纯整数；
+        // 若你的 Client 不支持 input 占位符替换，这里会变成字符串导致 max_hit 类型不合法，需要回退成 select 写法。
+        "挑战次数": {
+            "type": "input",
+            "label": "挑战次数",
+            "description": "御魂一共打多少把，填整数。达到次数后自动停止，停在挑战界面。想一直刷就填一个很大的数（如 999999）。",
+            "inputs": [
+                {
+                    "name": "次数",
+                    "label": "挑战次数",
+                    "description": "1 ~ 999999999 的整数，默认 30。",
+                    "default": "30",
+                    // 注入到 max_hit 时按整数处理
+                    "pipeline_type": "int",
+                    // 只允许 1~9 位、不以 0 开头的正整数，挡住空值/小数/超 uint32 的值
+                    "verify": "^[1-9][0-9]{0,8}$",
+                    "pattern_msg": "请填 1 ~ 999999999 之间的整数"
+                }
+            ],
+            "pipeline_override": {
+                "御魂_挑战按钮": {
+                    "max_hit": "{次数}"
+                }
+            }
+        },
+        // 超鬼王同理：场数由 超鬼王_挑战按钮 的 max_hit 控制（每开打一场点一次挑战按钮），
+        // 用尽后该节点被 next 跳过，由 超鬼王_次数用尽 命中同一个挑战按钮并 StopTask。
+        // 不用召唤按钮计数：日志里它会在同一屏幕被连点 2~3 次，会提前吃光次数（曾导致只打 1 场就停）。
+        // 输入字段名特意与上面的「次数」区分开，避免两个选项的占位符重名。
+        "超鬼王次数": {
+            "type": "input",
+            "label": "超鬼王场数",
+            "description": "超鬼王一共打完多少场，填整数。达到场数后自动停止，停在第 N 场结算完之后。想一直刷就填一个很大的数（如 999999）。",
+            "inputs": [
+                {
+                    "name": "超鬼王次数",
+                    "label": "打完场数",
+                    "description": "1 ~ 999999999 的整数，默认 30。",
+                    "default": "30",
+                    // 注入到 max_hit 时按整数处理
+                    "pipeline_type": "int",
+                    // 只允许 1~9 位、不以 0 开头的正整数，挡住空值/小数/超 uint32 的值
+                    "verify": "^[1-9][0-9]{0,8}$",
+                    "pattern_msg": "请填 1 ~ 999999999 之间的整数"
+                }
+            ],
+            "pipeline_override": {
+                "超鬼王_挑战按钮": {
+                    "max_hit": "{超鬼王次数}"
+                }
+            }
+        }
+    }
+}

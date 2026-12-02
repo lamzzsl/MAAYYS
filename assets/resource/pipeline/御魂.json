@@ -1,0 +1,135 @@
+{
+    // ─────────────────────────── 入口 ───────────────────────────
+    "御魂": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+            "御魂_主循环"
+        ]
+    },
+    // ═══════════════════════ 中枢：状态分发 ═══════════════════════
+    "御魂_主循环": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": -1,
+        "next": [
+            "御魂_结算按钮",
+            "御魂_挑战按钮",
+            "御魂_次数用尽",
+            "御魂_战斗中",
+            "御魂_兜底等待"
+        ]
+    },
+    "御魂_结算按钮": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "御魂/结算按钮.png"
+        ],
+        "roi": [
+            549,
+            670,
+            186,
+            43
+        ],
+        "threshold": 0.8,
+        "action": "Click",
+        "target": [
+            466,
+            665,
+            365,
+            48
+        ],
+        "next": [
+            "御魂_主循环"
+        ]
+    },
+    // ═════════════ P0 战斗流程 ═════════════
+    // max_hit 就是「挑战次数」：每打一把本，本节点被识别成功一次（点一次挑战按钮）。
+    // 次数用尽后本节点被 next 跳过，由下面的 御魂_次数用尽 收尾停任务。
+    // 默认 30 把，可在界面「挑战次数」里改（interface.json 覆盖此字段）。
+    "御魂_挑战按钮": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "御魂/挑战按钮"
+        ],
+        "roi": [
+            1073,
+            499,
+            203,
+            217
+        ],
+        "threshold": 0.75,
+        "max_hit": 30,
+        "pre_wait_freezes": {
+            "time": 500,
+            "timeout": 2000,
+            "target": [
+                1073,
+                499,
+                203,
+                217
+            ]
+        },
+        "action": "Click",
+        "target": [
+            1115,
+            561,
+            129,
+            128
+        ],
+        "post_wait_freezes": {
+            "time": 300,
+            "timeout": 2000
+        },
+        "next": [
+            "御魂_主循环"
+        ]
+    },
+    // ── 次数用尽后的停止出口 ──
+    // 「挑战次数」由上面 御魂_挑战按钮 的 max_hit 控制（interface.json 的「挑战次数」选项会覆盖它）。
+    // max_hit 用尽后，御魂_挑战按钮 会被 next 跳过（既不识别也不执行），
+    // 于是这里的同一个模板/同一个 roi 就会命中同一个挑战按钮 —— 因为本节点排在它后面，
+    // 正常情况下永远轮不到，只有「按钮还在但不再点」时才会命中，即刚好停在第 N 把打完的界面。
+    // 因此 roi / template / threshold 必须与 御魂_挑战按钮 保持一致，改了要两边一起改。
+    "御魂_次数用尽": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "御魂/挑战按钮"
+        ],
+        "roi": [
+            1073,
+            499,
+            203,
+            217
+        ],
+        "threshold": 0.75,
+        "action": "StopTask",
+        "next": []
+    },
+    "御魂_战斗中": {
+        "recognition": "TemplateMatch",
+        "template": [
+            "御魂/战斗中"
+        ],
+        "roi": [
+            65,
+            2,
+            265,
+            62
+        ],
+        "threshold": 0.8,
+        "action": "DoNothing",
+        "post_delay": 500,
+        "next": [
+            "御魂_主循环"
+        ]
+    },
+    "御魂_兜底等待": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "post_delay": 500,
+        "next": [
+            "御魂_主循环"
+        ]
+    }
+}
