@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        os: [win, macos, linux, android]
+        os: [win]
         arch: [aarch64, x86_64]
       fail-fast: false
 
@@ -140,13 +140,16 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MaaXXX-${{ matrix.os }}-${{ matrix.arch }}
+          name: MAAYYS-${{ matrix.os }}-${{ matrix.arch }}
           path: "install"
 
   changelog:
     name: Generate changelog
     needs: meta
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       release_body: ${{ steps.git-cliff.outputs.content }}
     steps:
@@ -160,6 +163,7 @@ jobs:
         id: git-cliff
         with:
           config: .github/cliff.toml
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           # 正式版：使用 tag-pattern 只匹配正式版标签，包含所有从上一个正式版以来的提交
           # 预发布版：正常生成，只包含从上一个标签以来的提交
           args: >-
